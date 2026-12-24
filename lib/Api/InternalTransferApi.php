@@ -34,6 +34,7 @@ use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\MultipartStream;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\RequestOptions;
+use GuzzleHttp\TransferStats;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use PayZu\Pix\ApiException;
@@ -167,23 +168,11 @@ class InternalTransferApi
         $request = $this->getInternalTransferRequest($id, $client_reference, $virtual_account, $contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('getInternalTransfer');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -226,11 +215,7 @@ class InternalTransferApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -333,7 +318,7 @@ class InternalTransferApi
         $request = $this->getInternalTransferRequest($id, $client_reference, $virtual_account, $contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('getInternalTransfer'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -351,19 +336,8 @@ class InternalTransferApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -522,23 +496,11 @@ class InternalTransferApi
         $request = $this->postInternalTransferRequest($post_internal_transfer_request, $contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('postInternalTransfer');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -593,11 +555,7 @@ class InternalTransferApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -712,7 +670,7 @@ class InternalTransferApi
         $request = $this->postInternalTransferRequest($post_internal_transfer_request, $contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('postInternalTransfer'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -730,19 +688,8 @@ class InternalTransferApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -842,22 +789,65 @@ class InternalTransferApi
         );
     }
 
-    /**
-     * Create http client option
-     *
-     * @throws \RuntimeException on file opening failure
-     * @return array of http client options
-     */
+    private static function requestFailure($exception): ApiException
+    {
+        $response = $exception instanceof RequestException ? $exception->getResponse() : null;
+        if ($response === null) {
+            $message = $exception instanceof ConnectException
+                ? 'Connection to the API failed'
+                : 'API request failed without a response';
+            return new ApiException($message, 0, null, null);
+        }
+
+        return new ApiException(
+            sprintf('[%d] Error connecting to the API', $response->getStatusCode()),
+            $response->getStatusCode(),
+            $response->getHeaders(),
+            (string) $response->getBody()
+        );
+    }
+
+    private function requestOptions(string $operation): array
+    {
+        $options = $this->createHttpClientOption();
+        $options[RequestOptions::DEBUG] = false;
+        if (!$this->config->getDebug()) {
+            return $options;
+        }
+
+        $file = $this->config->getDebugFile();
+        $stream = $file === 'php://output' ? null : @fopen($file, 'a');
+        if ($stream === false) {
+            throw new \RuntimeException('Failed to open the debug file');
+        }
+
+        $onStats = $options[RequestOptions::ON_STATS] ?? $this->client->getConfig(RequestOptions::ON_STATS);
+        $options[RequestOptions::ON_STATS] = static function (TransferStats $stats) use ($operation, $stream, $onStats) {
+            if ($onStats !== null) {
+                $onStats($stats);
+            }
+
+            $status = $stats->getResponse()?->getStatusCode();
+            $seconds = $stats->getTransferTime();
+            $summary = sprintf(
+                'operation=%s status=%s durationMs=%s',
+                $operation,
+                is_int($status) && $status >= 100 && $status < 600 ? $status : 'unknown',
+                $seconds === null ? 'unknown' : round(max(0, $seconds) * 1000)
+            );
+            if ($stream === null) {
+                error_log($summary);
+            } else {
+                fwrite($stream, $summary . PHP_EOL);
+            }
+        };
+
+        return $options;
+    }
+
     protected function createHttpClientOption()
     {
         $options = [];
-        if ($this->config->getDebug()) {
-            $options[RequestOptions::DEBUG] = fopen($this->config->getDebugFile(), 'a');
-            if (!$options[RequestOptions::DEBUG]) {
-                throw new \RuntimeException('Failed to open the debug file: ' . $this->config->getDebugFile());
-            }
-        }
-
         if ($this->config->getCertFile()) {
             $options[RequestOptions::CERT] = $this->config->getCertFile();
         }
@@ -883,10 +873,7 @@ class InternalTransferApi
                     $content = json_decode($content, false, 512, JSON_THROW_ON_ERROR);
                 } catch (\JsonException $exception) {
                     throw new ApiException(
-                        sprintf(
-                            'Error JSON decoding server response (%s)',
-                            $request->getUri()
-                        ),
+                        'Error JSON decoding server response',
                         $response->getStatusCode(),
                         $response->getHeaders(),
                         $content

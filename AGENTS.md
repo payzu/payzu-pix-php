@@ -17,7 +17,7 @@ The user creates the token at https://web.payzu.com.br/developers/credentials, o
 | Production, the default | `https://api.pix.payzu.com.br/v1` |
 | Sandbox | `https://api.pix.sandbox.payzu.dev/v1` |
 
-Always write the sandbox address by hand, as below.
+Set the address in the client, as below.
 
 ## First charge
 

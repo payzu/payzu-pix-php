@@ -1,8 +1,26 @@
 # Changelog
 
+## 4.3.0
+
+### Sandbox
+
+- O endereço do sandbox passa a ser `https://api.pix.sandbox.payzu.dev/v1`. O token de teste é gerado no painel Web, em **Desenvolvedores** › **Credenciais**, com **Sandbox** selecionado. O endereço anterior, `https://pix.sandbox.payzu.dev/v1`, foi desligado, e os tokens dele não valem no novo.
+
+### Depuração e mensagens de erro
+
+- A depuração (`setDebug`) registra só a operação, o status e a duração. Antes, registrava também os cabeçalhos, inclusive o token.
+- A mensagem de `ApiException` deixa de trazer a URL chamada. O status, os cabeçalhos e o corpo da resposta continuam em `getCode()`, `getResponseHeaders()` e `getResponseBody()`.
+- Nas chamadas assíncronas, a falha de conexão sem resposta passa a chegar como `ApiException` com código 0.
+
+### Outras mudanças
+
+- A versão que o pacote informa no próprio código volta a ser a publicada. Na 4.1.0 e na 4.2.0, aparecia 4.0.0.
+
 ## 4.2.0
 
-- CNPJ alfanumérico: `generatedDocument` de `PostPixRequest`, o filtro `document` de `GET /user/deposit-pending` e `GET /user/transactions` e o `cnpj` de `GET /user/whitelist/cnpj` passam a aceitar 12 letras ou números e 2 dígitos. Python, PHP e Ruby deixam de recusar esse CNPJ antes de chamar a API.
+### Novo
+
+- CNPJ alfanumérico: `generatedDocument` de `PostPixRequest` (`POST /pix`), o filtro `document` de `GET /user/deposit-pending` e `GET /user/transactions` e o `cnpj` da allowlist (`GET /user/whitelist/cnpj`) passam a aceitar o formato `[0-9A-Z]{12}` + 2 dígitos. Python, PHP e Ruby deixam de recusar esse CNPJ antes de chamar a API.
 - `ServiceFee` de `GET /user` traz as taxas da transferência interna: `internalTransferInFixed`, `internalTransferInPercent`, `internalTransferInMinimum`, `internalTransferOutFixed`, `internalTransferOutPercent` e `internalTransferOutMinimum`.
 - `POST /pix` e `POST /withdraw` documentam a resposta 429 (limite de requisições).
 

@@ -34,6 +34,7 @@ use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\MultipartStream;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\RequestOptions;
+use GuzzleHttp\TransferStats;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use PayZu\Pix\ApiException;
@@ -179,23 +180,11 @@ class CallbacksApi
         $request = $this->createUserCallbackSecretRequest($contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('createUserCallbackSecret');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -232,11 +221,7 @@ class CallbacksApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -325,7 +310,7 @@ class CallbacksApi
         $request = $this->createUserCallbackSecretRequest($contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('createUserCallbackSecret'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -343,19 +328,8 @@ class CallbacksApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -475,23 +449,11 @@ class CallbacksApi
         $request = $this->getUserCallbackByIdRequest($id, $contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('getUserCallbackById');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -528,11 +490,7 @@ class CallbacksApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -623,7 +581,7 @@ class CallbacksApi
         $request = $this->getUserCallbackByIdRequest($id, $contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('getUserCallbackById'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -641,19 +599,8 @@ class CallbacksApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -813,23 +760,11 @@ class CallbacksApi
         $request = $this->getUserCallbacksRequest($page, $limit, $sort_by, $sort_direction, $id, $url, $status, $transaction_id, $has_error, $created_at_from, $created_at_to, $webhook_id, $event_type, $contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('getUserCallbacks');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -866,11 +801,7 @@ class CallbacksApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -985,7 +916,7 @@ class CallbacksApi
         $request = $this->getUserCallbacksRequest($page, $limit, $sort_by, $sort_direction, $id, $url, $status, $transaction_id, $has_error, $created_at_from, $created_at_to, $webhook_id, $event_type, $contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('getUserCallbacks'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -1003,19 +934,8 @@ class CallbacksApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -1287,23 +1207,11 @@ class CallbacksApi
         $request = $this->resendUserCallbackSingleRequest($transaction_id, $contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('resendUserCallbackSingle');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -1346,11 +1254,7 @@ class CallbacksApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -1449,7 +1353,7 @@ class CallbacksApi
         $request = $this->resendUserCallbackSingleRequest($transaction_id, $contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('resendUserCallbackSingle'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -1467,19 +1371,8 @@ class CallbacksApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -1615,23 +1508,11 @@ class CallbacksApi
         $request = $this->resendUserCallbacksRequest($resend_user_callbacks_request, $contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('resendUserCallbacks');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -1680,11 +1561,7 @@ class CallbacksApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -1791,7 +1668,7 @@ class CallbacksApi
         $request = $this->resendUserCallbacksRequest($resend_user_callbacks_request, $contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('resendUserCallbacks'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -1809,19 +1686,8 @@ class CallbacksApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -1956,23 +1822,11 @@ class CallbacksApi
         $request = $this->resendUserCallbacksWebhookRequest($webhook_id, $contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('resendUserCallbacksWebhook');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -2021,11 +1875,7 @@ class CallbacksApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -2132,7 +1982,7 @@ class CallbacksApi
         $request = $this->resendUserCallbacksWebhookRequest($webhook_id, $contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('resendUserCallbacksWebhook'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -2150,19 +2000,8 @@ class CallbacksApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -2298,23 +2137,11 @@ class CallbacksApi
         $request = $this->resendUserCallbacksWebhooksRequest($resend_webhook_callbacks_request, $contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('resendUserCallbacksWebhooks');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -2363,11 +2190,7 @@ class CallbacksApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -2474,7 +2297,7 @@ class CallbacksApi
         $request = $this->resendUserCallbacksWebhooksRequest($resend_webhook_callbacks_request, $contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('resendUserCallbacksWebhooks'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -2492,19 +2315,8 @@ class CallbacksApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -2637,23 +2449,11 @@ class CallbacksApi
         $request = $this->rotateUserCallbackSecretRequest($contentType);
 
         try {
-            $options = $this->createHttpClientOption();
+            $options = $this->requestOptions('rotateUserCallbackSecret');
             try {
                 $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
+            } catch (RequestException | ConnectException $e) {
+                throw self::requestFailure($e);
             }
 
             $statusCode = $response->getStatusCode();
@@ -2690,11 +2490,7 @@ class CallbacksApi
 
             if ($statusCode < 200 || $statusCode > 299) {
                 throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
+                    sprintf('[%d] Error connecting to the API', $statusCode),
                     $statusCode,
                     $response->getHeaders(),
                     (string) $response->getBody()
@@ -2783,7 +2579,7 @@ class CallbacksApi
         $request = $this->rotateUserCallbackSecretRequest($contentType);
 
         return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
+            ->sendAsync($request, $this->requestOptions('rotateUserCallbackSecret'))
             ->then(
                 function ($response) use ($returnType) {
                     if ($returnType === '\SplFileObject') {
@@ -2801,19 +2597,8 @@ class CallbacksApi
                         $response->getHeaders()
                     ];
                 },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
+                static function ($exception) {
+                    throw self::requestFailure($exception);
                 }
             );
     }
@@ -2898,22 +2683,65 @@ class CallbacksApi
         );
     }
 
-    /**
-     * Create http client option
-     *
-     * @throws \RuntimeException on file opening failure
-     * @return array of http client options
-     */
+    private static function requestFailure($exception): ApiException
+    {
+        $response = $exception instanceof RequestException ? $exception->getResponse() : null;
+        if ($response === null) {
+            $message = $exception instanceof ConnectException
+                ? 'Connection to the API failed'
+                : 'API request failed without a response';
+            return new ApiException($message, 0, null, null);
+        }
+
+        return new ApiException(
+            sprintf('[%d] Error connecting to the API', $response->getStatusCode()),
+            $response->getStatusCode(),
+            $response->getHeaders(),
+            (string) $response->getBody()
+        );
+    }
+
+    private function requestOptions(string $operation): array
+    {
+        $options = $this->createHttpClientOption();
+        $options[RequestOptions::DEBUG] = false;
+        if (!$this->config->getDebug()) {
+            return $options;
+        }
+
+        $file = $this->config->getDebugFile();
+        $stream = $file === 'php://output' ? null : @fopen($file, 'a');
+        if ($stream === false) {
+            throw new \RuntimeException('Failed to open the debug file');
+        }
+
+        $onStats = $options[RequestOptions::ON_STATS] ?? $this->client->getConfig(RequestOptions::ON_STATS);
+        $options[RequestOptions::ON_STATS] = static function (TransferStats $stats) use ($operation, $stream, $onStats) {
+            if ($onStats !== null) {
+                $onStats($stats);
+            }
+
+            $status = $stats->getResponse()?->getStatusCode();
+            $seconds = $stats->getTransferTime();
+            $summary = sprintf(
+                'operation=%s status=%s durationMs=%s',
+                $operation,
+                is_int($status) && $status >= 100 && $status < 600 ? $status : 'unknown',
+                $seconds === null ? 'unknown' : round(max(0, $seconds) * 1000)
+            );
+            if ($stream === null) {
+                error_log($summary);
+            } else {
+                fwrite($stream, $summary . PHP_EOL);
+            }
+        };
+
+        return $options;
+    }
+
     protected function createHttpClientOption()
     {
         $options = [];
-        if ($this->config->getDebug()) {
-            $options[RequestOptions::DEBUG] = fopen($this->config->getDebugFile(), 'a');
-            if (!$options[RequestOptions::DEBUG]) {
-                throw new \RuntimeException('Failed to open the debug file: ' . $this->config->getDebugFile());
-            }
-        }
-
         if ($this->config->getCertFile()) {
             $options[RequestOptions::CERT] = $this->config->getCertFile();
         }
@@ -2939,10 +2767,7 @@ class CallbacksApi
                     $content = json_decode($content, false, 512, JSON_THROW_ON_ERROR);
                 } catch (\JsonException $exception) {
                     throw new ApiException(
-                        sprintf(
-                            'Error JSON decoding server response (%s)',
-                            $request->getUri()
-                        ),
+                        'Error JSON decoding server response',
                         $response->getStatusCode(),
                         $response->getHeaders(),
                         $content
