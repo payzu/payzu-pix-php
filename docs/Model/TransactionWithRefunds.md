@@ -1,0 +1,46 @@
+# TransactionWithRefunds
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**id** | **string** | Identificador da transação na PayZu. | [optional]
+**status** | **string** | Status atual da transação. | [optional]
+**amount** | **float** | Valor da transação, antes da taxa. | [optional]
+**type** | **string** | Tipo da transação: DEPOSIT, WITHDRAW, COMMISSION, LIQUIDATION ou ADJUSTMENT. | [optional]
+**qr_code_text** | **string** | Código copia e cola do Pix. | [optional]
+**qr_code_base64** | **string** | Imagem PNG do QR Code em base64, sem o prefixo data:. | [optional]
+**qr_code_url** | **string** | Rota autenticada que devolve o PNG do QR Code. | [optional]
+**generated_name** | **string** | Nome usado para montar a cobrança. | [optional]
+**generated_document** | **string** | CPF ou CNPJ usado como devedor na cobrança. | [optional]
+**generated_email** | **string** | E-mail usado para montar a cobrança. | [optional]
+**payer_name** | **string** | Nome do titular da conta que enviou o Pix, como informado pela instituição de origem. | [optional]
+**payer_document** | **string** | CPF ou CNPJ de quem enviou o Pix, informado pela instituição de origem. | [optional]
+**payer_institution_ispb** | **string** | Código ISPB da instituição de onde saiu o Pix. | [optional]
+**payer_institution_name** | **string** | Nome da instituição de onde saiu o Pix. | [optional]
+**payer_account_number** | **string** | Conta PayZu do pagador. | [optional]
+**service_fee_charged** | **float** | Tarifa PayZu cobrada na operação, em reais. Pode ter mais de duas casas decimais: não arredonde ao conciliar. | [optional]
+**withdraw_pix_key** | **string** | Chave Pix de destino do saque, já normalizada. | [optional]
+**withdraw_pix_type** | **string** | Tipo da chave de destino do saque, sendo evp a chave aleatória. | [optional]
+**receiver_name** | **string** | Nome do titular da conta que recebe. | [optional]
+**receiver_document** | **string** | CPF ou CNPJ de quem recebe. | [optional]
+**receiver_institution_ispb** | **string** | Código ISPB da instituição que recebe o Pix. | [optional]
+**receiver_institution_name** | **string** | Nome da instituição que recebe o Pix. | [optional]
+**receiver_account_number** | **string** | Conta PayZu do recebedor. | [optional]
+**end_to_end_id** | **string** | Identificador do Pix no arranjo do Bacen, usado para rastrear a liquidação e pedir devolução. | [optional]
+**created_at** | **string** | Data e hora do registro da transação. | [optional]
+**updated_at** | **string** | Data e hora da última alteração. | [optional]
+**paid_at** | **string** | Data e hora da liquidação do Pix, informada pela instituição. | [optional]
+**client_reference** | **string** | Seu identificador da transação, devolvido em consultas e callbacks. | [optional]
+**refund_end_to_end_id** | **string** | ID end-to-end do Pix de devolução. | [optional]
+**refund_amount** | **float** | Valor devolvido. | [optional]
+**refund_status** | **string** | Status da devolução. | [optional]
+**refund_reason** | **string** | Motivo da devolução: CUSTOMER_REQUEST (pedida pelo cliente, pela API ou pelo painel), INFRACTION (MED), DENY_COMPANY_DEPOSIT (Pix pago por CNPJ numa conta que não aceita depósito de CNPJ, devolvido sem pedido) ou ADMIN_REQUEST (feita pela PayZu). | [optional]
+**refund_description** | **string** | Descrição da devolução. | [optional]
+**refunded_at** | **string** | Data e hora em que a devolução foi processada. | [optional]
+**cancellation_reason** | **string** | Motivo do cancelamento (se cancelada) | [optional]
+**virtual_account** | **string** | Subconta virtual informada na criação. | [optional]
+**method** | **string** | &#x60;PIX&#x60;, &#x60;INTERNAL_TRANSFER&#x60; (transferência entre contas PayZu), &#x60;BANK_SLIP&#x60; (boleto) ou &#x60;TED&#x60;. | [optional]
+**refunds** | [**\PayZu\Pix\Model\Refund[]**](Refund.md) | Devoluções da transação, da mais recente à mais antiga. | [optional]
+
+[[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)
