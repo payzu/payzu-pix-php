@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.4.2
+
+### Correção
+
+- Os filtros de data aceitam `\DateTime`, como a documentação indica. Antes, a chamada falhava com `Object of class DateTime could not be converted to string`. Data em texto continua funcionando.
+- Os filtros e o corpo do pedido também aceitam `\DateTimeImmutable`. Antes, a data no corpo ia vazia.
+- Os filtros de sim ou não vão como `true` e `false`. Antes, iam como `1` e `0`, e a API recusava `$has_qr_code`, `$has_error` e `$grouped`.
+
 ## 4.4.1
 
 - Sem mudança nesta linguagem.
