@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.4.3
+
+### Correção
+
+- As chamadas com corpo deixam de gerar o aviso de função obsoleta com as versões novas do Guzzle.
+
 ## 4.4.2
 
 ### Correção

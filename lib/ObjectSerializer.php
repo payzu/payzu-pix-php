@@ -55,6 +55,24 @@ class ObjectSerializer
     }
 
     /**
+     * Encodes a request body as JSON.
+     *
+     * @param mixed $data the data to encode
+     *
+     * @return string the JSON body
+     *
+     * @throws \InvalidArgumentException when the data cannot be encoded
+     */
+    public static function jsonEncode($data): string
+    {
+        try {
+            return json_encode($data, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $exception) {
+            throw new \GuzzleHttp\Exception\InvalidArgumentException('json_encode error: ' . $exception->getMessage(), 0, $exception);
+        }
+    }
+
+    /**
      * Serialize data
      *
      * @param mixed  $data   the data to serialize
